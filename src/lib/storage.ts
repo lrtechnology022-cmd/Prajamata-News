@@ -1,7 +1,6 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { getStore } from "@netlify/blobs";
 
 /**
  * Key/value storage for JSON documents and binary files (PDF chunks, photos).
@@ -32,27 +31,98 @@ function isNetlify(): boolean {
   );
 }
 
+interface BlobsContext {
+  edgeURL?: string;
+  uncachedEdgeURL?: string;
+  token: string;
+  siteID: string;
+}
+
+function blobsContext(): BlobsContext {
+  const g = (globalThis as { netlifyBlobsContext?: string }).netlifyBlobsContext;
+  const raw = process.env.NETLIFY_BLOBS_CONTEXT || g;
+  if (!raw) throw new Error("Netlify Blobs is not available in this environment.");
+  return JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as BlobsContext;
+}
+
+/**
+ * Talks to Netlify Blobs over HTTP directly (strongly consistent edge endpoint). The official client hung inside
+ * the Next.js server function on Netlify, so this keeps the same protocol with explicit timeouts and errors.
+ */
 function netlifyBackend(): Backend {
-  const store = () => getStore({ name: "prajamata", consistency: "strong" });
+  const STORE = "site:prajamata";
+  const base = () => {
+    const ctx = blobsContext();
+    const origin = ctx.uncachedEdgeURL || ctx.edgeURL;
+    if (!origin) throw new Error("Netlify Blobs edge URL missing.");
+    return { url: `${origin}/${ctx.siteID}/${STORE}`, auth: `Bearer ${ctx.token}` };
+  };
+  const call = async (method: string, key: string | null, init: { body?: BodyInit; query?: Record<string, string> } = {}) => {
+    const { url, auth } = base();
+    const u = new URL(key ? `${url}/${key}` : url);
+    for (const [k, v] of Object.entries(init.query ?? {})) u.searchParams.set(k, v);
+    let lastErr: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(u, {
+          method,
+          body: init.body,
+          headers: { authorization: auth, ...(method === "PUT" ? { "cache-control": "max-age=0, stale-while-revalidate=60" } : {}) },
+          cache: "no-store",
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (res.status === 429 || res.status >= 500) {
+          lastErr = new Error(`Netlify Blobs ${method} ${key ?? ""} failed: HTTP ${res.status}`);
+          await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+          continue;
+        }
+        return res;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr;
+  };
+  const read = async (key: string) => {
+    const res = await call("GET", key);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Netlify Blobs GET ${key} failed: HTTP ${res.status}`);
+    return res;
+  };
+  const write = async (key: string, body: BodyInit) => {
+    const res = await call("PUT", key, { body });
+    if (!res.ok) throw new Error(`Netlify Blobs PUT ${key} failed: HTTP ${res.status}`);
+  };
   return {
     async getJSON<T>(key: string) {
-      return ((await store().get(key, { type: "json" })) as T | null) ?? null;
+      const res = await read(key);
+      return res ? ((await res.json()) as T) : null;
     },
     async setJSON(key, value) {
-      await store().setJSON(key, value);
+      await write(key, JSON.stringify(value));
     },
     async getBytes(key) {
-      return (await store().get(key, { type: "arrayBuffer" })) ?? null;
+      const res = await read(key);
+      return res ? await res.arrayBuffer() : null;
     },
     async setBytes(key, data) {
-      await store().set(key, data);
+      await write(key, new Uint8Array(data));
     },
     async delete(key) {
-      await store().delete(key);
+      const res = await call("DELETE", key);
+      if (!res.ok && res.status !== 404) throw new Error(`Netlify Blobs DELETE ${key} failed: HTTP ${res.status}`);
     },
     async list(prefix) {
-      const { blobs } = await store().list({ prefix });
-      return blobs.map((b) => b.key);
+      const keys: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const res = await call("GET", null, { query: { prefix, ...(cursor ? { cursor } : {}) } });
+        if (!res.ok) throw new Error(`Netlify Blobs list failed: HTTP ${res.status}`);
+        const data = (await res.json()) as { blobs?: { key: string }[]; next_cursor?: string };
+        keys.push(...(data.blobs ?? []).map((b) => b.key));
+        cursor = data.next_cursor;
+      } while (cursor);
+      return keys;
     },
   };
 }
@@ -109,6 +179,10 @@ function fsBackend(): Backend {
       }
     },
   };
+}
+
+export function storageKind(): "netlify" | "fs" {
+  return isNetlify() ? "netlify" : "fs";
 }
 
 let backend: Backend | null = null;
