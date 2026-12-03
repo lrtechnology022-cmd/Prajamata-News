@@ -42,9 +42,10 @@ jobs:
             --service-account sites-runtime@lr-technology-sites.iam.gserviceaccount.com \
             --allow-unauthenticated \
             --min-instances 0 \
-            --max-instances 3 \
-            --cpu-boost \
-            --memory 1Gi \
+            --max-instances 1 \
+            --cpu-throttling \
+            --no-cpu-boost \
+            --memory 512Mi \
             --set-env-vars BLOB_BUCKET=lr-technology-sites-data \
             --quiet
 
