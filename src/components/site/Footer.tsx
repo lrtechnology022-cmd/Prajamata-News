@@ -18,7 +18,7 @@ export default function Footer({ settings, categories }: { settings: Settings; c
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-12">
         <div className="md:col-span-4">
           <div className="inline-block rounded-lg bg-white px-4 py-3">
-            <img src="/logo-red.jpg" alt={settings.siteName} className="h-12 w-auto" />
+            <img src="/logo-green.jpg" alt={settings.siteName} className="h-12 w-auto" />
           </div>
           <p className="mt-4 text-sm leading-relaxed">{settings.about}</p>
           {socials.length > 0 && (

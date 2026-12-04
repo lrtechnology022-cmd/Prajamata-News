@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/news/[id]">): Pro
   return {
     title: a.title,
     description: a.summary,
-    openGraph: { title: a.title, description: a.summary, type: "article", images: a.cover ? [a.cover.url] : ["/logo-red.jpg"] },
+    openGraph: { title: a.title, description: a.summary, type: "article", images: a.cover ? [a.cover.url] : ["/logo-green.jpg"] },
   };
 }
 

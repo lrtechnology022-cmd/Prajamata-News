@@ -8,7 +8,7 @@ export function EpaperThumb({ ep, className = "" }: { ep: Epaper; className?: st
     <img src={ep.thumbUrl} alt={`${ep.edition} ${ep.date}`} loading="lazy" className={`h-full w-full object-cover object-top ${className}`} />
   ) : (
     <div className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-paper ${className}`}>
-      <img src="/logo-red.jpg" alt="" className="w-3/4" />
+      <img src="/logo-green.jpg" alt="" className="w-3/4" />
       <span className="text-xs text-gray-500">{formatEditionDate(ep.date)}</span>
     </div>
   );

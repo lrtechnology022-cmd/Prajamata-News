@@ -36,7 +36,7 @@ export default function Header({ settings, categories }: { settings: Settings; c
         <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4 md:py-5">
           <p className="headline hidden text-sm italic text-gray-500 md:block">{settings.tagline}</p>
           <Link href="/" className="col-start-2 block" aria-label={`${settings.siteName} home`}>
-            <img src="/logo-red.jpg" alt={`${settings.siteName} ${settings.siteNameEn}`} className="h-14 w-auto md:h-20" />
+            <img src="/logo-green.jpg" alt={`${settings.siteName} ${settings.siteNameEn}`} className="h-14 w-auto md:h-20" />
           </Link>
           <div className="flex justify-end">
             <Link

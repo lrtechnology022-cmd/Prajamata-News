@@ -35,7 +35,7 @@ export default function AuthForm({ mode }: { mode: "login" | "setup" }) {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-paper via-white to-brand-soft px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <img src="/logo-red.jpg" alt="ପ୍ରଜାମତ" className="mx-auto h-16 w-auto" />
+          <img src="/logo-green.jpg" alt="ପ୍ରଜାମତ" className="mx-auto h-16 w-auto" />
           <p className="mt-3 text-sm font-semibold uppercase tracking-widest text-gray-400">Newsroom</p>
         </div>
         <form onSubmit={submit} className="space-y-4 rounded-2xl border border-gray-100 bg-white p-7 shadow-xl">

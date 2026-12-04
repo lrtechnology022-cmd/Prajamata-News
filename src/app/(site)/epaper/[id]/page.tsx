@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/epaper/[id]">): P
   const ep = await load((await params).id);
   if (!ep) return { title: "Not found" };
   const title = `ଇ-ପେପର ${formatEditionDate(ep.date)} – ${ep.edition}`;
-  return { title, openGraph: { title, images: ep.thumbUrl ? [ep.thumbUrl] : ["/logo-red.jpg"] } };
+  return { title, openGraph: { title, images: ep.thumbUrl ? [ep.thumbUrl] : ["/logo-green.jpg"] } };
 }
 
 export default async function EpaperReadPage({ params }: PageProps<"/epaper/[id]">) {

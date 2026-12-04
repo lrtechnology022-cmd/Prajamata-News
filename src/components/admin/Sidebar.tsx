@@ -36,7 +36,7 @@ export default function Sidebar({ user, pending }: { user: PublicUser; pending: 
     <div className="flex h-full flex-col">
       <div className="border-b border-white/10 px-5 py-5">
         <div className="rounded-lg bg-white px-3 py-2">
-          <img src="/logo-red.jpg" alt="ପ୍ରଜାମତ" className="mx-auto h-10 w-auto" />
+          <img src="/logo-green.jpg" alt="ପ୍ରଜାମତ" className="mx-auto h-10 w-auto" />
         </div>
         <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.25em] text-white/40">Newsroom</p>
       </div>
