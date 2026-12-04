@@ -83,7 +83,7 @@ export default function Footer({ settings, categories }: { settings: Settings; c
           <span>
             © {new Date().getFullYear()} {settings.siteName} {settings.siteNameEn}. ସମସ୍ତ ଅଧିକାର ସଂରକ୍ଷିତ।
           </span>
-          <Link href="/admin/login" className="hover:text-white">Staff login</Link>
+          <Link href="/admin" className="hover:text-white">Admin</Link>
         </div>
       </div>
     </footer>

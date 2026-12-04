@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Newspaper } from "lucide-react";
+import { Newspaper, UserCircle } from "lucide-react";
 import { formatDateEn, formatDateOdia, todayYmd, weekdayOdia } from "@/lib/format";
 import type { Category, Settings } from "@/lib/types";
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "./BrandIcons";
@@ -28,6 +28,10 @@ export default function Header({ settings, categories }: { settings: Settings; c
                 <Icon className="h-3.5 w-3.5" />
               </a>
             ))}
+            {socials.length > 0 && <span className="h-3 w-px bg-white/20" />}
+            <Link href="/admin" className="flex items-center gap-1 font-semibold hover:text-white">
+              <UserCircle className="h-3.5 w-3.5" /> Admin
+            </Link>
           </div>
         </div>
       </div>
